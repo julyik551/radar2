@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar</title>
+    <style>
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="time"></div>
+    
+    <div>
+        <input type="radio" name="section" id="s1" value="ACHN">
+        <label for="s1">全國</label>
+        <input type="radio" name="section" id="s2" value="ASCN" checked>
+        <label for="s2">華南</label>
+        <input type="radio" name="section" id="s3" value="AECN">
+        <label for="s3">華東</label>
+        <input type="radio" name="section" id="s4" value="ACCN">
+        <label for="s4">華中</label>
+        <input type="radio" name="section" id="s5" value="ANCN">
+        <label for="s5">華北</label>
+        <input type="radio" name="section" id="s6" value="ANEC">
+        <label for="s6">東北</label>
+        <input type="radio" name="section" id="s7" value="ASWC">
+        <label for="s7">西南</label>
+        <input type="radio" name="section" id="s8" value="ANWC">
+        <label for="s8">西北</label>
+    </div>
+    
+    <div>
+        <img id="radar">
+    </div>
+    <script>
+        const img = document.getElementById("radar");
+
+        const times1 = [];
+        const times2 = [];
+        const NOW = new Date();
+        const D = NOW.getMinutes() % 6;
+        NOW.setMinutes(NOW.getMinutes() - 30 - D);  
+        
+        const T1 = new Date(NOW);
+        const T2 = new Date(NOW);
+
+        let current = 0;
+        let interval;
+        let section = "ASCN";
+
+        for (let i=0; i<20; i++){
+            T1.setMinutes(T1.getMinutes() - 6);
+            times1.unshift(getFormattedTime(T1));
+        }
+
+        for (let i=0; i<100; i++){
+            T2.setMinutes(T2.getMinutes() - 6);
+            times2.unshift(getFormattedTime(T2));
+        }
+
+        function getFormattedTime(now) {
+            const t = new Date(now);
+
+            const year = t.getUTCFullYear();
+            const month = String(t.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(t.getUTCDate()).padStart(2, '0');
+            const hours = String(t.getUTCHours()).padStart(2, '0');
+            const minutes = String(t.getUTCMinutes()).padStart(2, '0');
+
+            return `${year}${month}${day}${hours}${minutes}`;
+        }
+
+        console.log(times1);
+        console.log(times2);
+
+        function setImage(){
+            const t = section === "ACHN" ? times2[current] : times1[current];
+            const year = t.substring(0, 4);
+            const month = t.substring(4, 6);
+            const day = t.substring(6, 8);
+            const hours = t.substring(8, 10);
+            const minutes = t.substring(10, 12);
+            img.src = `https://image.nmc.cn/product/${year}/${month}/${day}/RDCP/SEVP_AOC_RDCP_SLDAS3_ECREF_${section}_L88_PI_${year}${month}${day}${hours}${minutes}00000.PNG`;
+        }
+
+        function next(){
+            const length = section === "ACHN" ? times2.length : times1.length;
+            current = (current + 1) % length;
+            setImage();
+        }
+
+        document.querySelectorAll('input[name="section"]').forEach((elem) => {
+            elem.addEventListener("change", () => {
+                current = 0;
+                section = elem.value;
+                setImage();
+            });
+        });
+
+        setImage();
+        interval = setInterval(next, 600);
+
+        </script>
+</body>
+</html>
